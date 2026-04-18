@@ -1,0 +1,252 @@
+/* Self-host-like delivery — Google Fonts with font-display:swap.
+   Instrument Serif is a low-contrast transitional serif with a voice
+   between Bodoni and Garamond: confident, book-like, warm enough to
+   feel hand-set rather than mechanical. Inter handles all UI.
+   NOTE: @import rules must precede everything except @charset/@layer per
+   the CSS spec, so this stays at the top of the file. */
+@import url("https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap");
+@import "tailwindcss";
+
+/* ---------------------------------------------------------------------------
+ * Moonlit Manuscript — a werewolf design system
+ *
+ * Borrows Linear's dark-mode-native precision (tiered luminance,
+ * sub-pixel hairlines, compressed display type) and Claude's editorial
+ * serif voice for headlines. The palette is warm-neutral with a single
+ * chromatic accent (blood) and a secondary moon-gold for signal.
+ *
+ * Every opacity / border / shadow value that used to be sprinkled
+ * inline (e.g. `border-(--color-paper)/15`) has a named token here so
+ * a future style change is a one-diff job.
+ * -------------------------------------------------------------------------*/
+
+@theme {
+  /* --- Surfaces: true dark, tuned for paper-like foreground text --- */
+  --color-ink: oklch(14% 0.012 270);              /* page canvas — deep cold ink */
+  --color-ink-deep: oklch(11% 0.01 270);          /* vignette floor */
+  --color-shadow: oklch(20% 0.018 270);           /* panels, cards */
+  --color-shadow-raised: oklch(24% 0.022 270);    /* hovered / active panels */
+
+  /* --- Text tiers — Linear's four-tier system, warmed slightly --- */
+  --color-paper: oklch(96% 0.008 80);             /* primary text */
+  --color-paper-dim: oklch(82% 0.012 80);         /* secondary body */
+  --color-paper-muted: oklch(62% 0.01 80);        /* metadata */
+  --color-paper-faint: oklch(44% 0.008 80);       /* timestamps, disabled */
+
+  /* --- Accents --- */
+  --color-blood: oklch(62% 0.20 25);              /* primary CTA — warm coral-red */
+  --color-blood-soft: oklch(55% 0.18 25);         /* active/pressed */
+  --color-moon: oklch(88% 0.08 85);               /* signal gold — role labels, live state */
+  --color-moon-dim: oklch(70% 0.07 85);           /* secondary moon */
+  --color-accent: oklch(72% 0.14 250);            /* focus ring (cool, intentional) */
+
+  /* --- Chrome: semi-transparent whites, Linear's hallmark hairlines --- */
+  --edge-hairline: rgba(255, 255, 255, 0.055);    /* default border */
+  --edge-soft: rgba(255, 255, 255, 0.09);         /* emphasized border */
+  --edge-strong: rgba(255, 255, 255, 0.14);       /* hover/focus border */
+  --surface-sheen: rgba(255, 255, 255, 0.025);    /* ghost button fill */
+  --surface-sheen-strong: rgba(255, 255, 255, 0.06);
+
+  /* --- Typography — editorial serif × engineering sans --- */
+  --font-display: "Instrument Serif", ui-serif, Georgia, "Times New Roman", serif;
+  --font-body: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI",
+    sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out-quint: cubic-bezier(0.83, 0, 0.17, 1);
+}
+
+:root {
+  color-scheme: dark;
+  background: var(--color-ink);
+  color: var(--color-paper);
+  font-family: var(--font-body);
+  font-feature-settings: "ss01", "cv11", "cv02", "cv03";
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+html,
+body {
+  min-height: 100%;
+}
+
+/* Atmospheric stack — a quiet moon-glow from the top, grain film over,
+   deep vignette at bottom. All compositor-friendly (no repaints). */
+body {
+  background:
+    /* top moon glow — barely there */
+    radial-gradient(
+      ellipse 80% 50% at 50% -5%,
+      oklch(34% 0.04 80 / 0.22) 0%,
+      transparent 60%
+    ),
+    /* bottom vignette */
+    radial-gradient(
+      ellipse 100% 60% at 50% 110%,
+      var(--color-ink-deep) 0%,
+      transparent 50%
+    ),
+    var(--color-ink);
+  background-attachment: fixed;
+  position: relative;
+}
+
+/* Grain layer — 0.035 opacity of an SVG noise keeps the surface from
+   feeling like flat CSS, evokes aged paper under moonlight without
+   hurting readability. Pointer-events: none so it never intercepts. */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.035;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
+  mix-blend-mode: overlay;
+}
+
+main {
+  position: relative;
+  z-index: 1;
+}
+
+/* ---------- Utility classes the components reach for ---------------------*/
+
+.serif {
+  font-family: var(--font-display);
+  letter-spacing: -0.012em;
+  font-weight: 400;
+}
+
+/* Display-size serifs want tighter tracking; Instrument Serif is
+   already low-contrast so don't go too far. */
+.serif-display {
+  font-family: var(--font-display);
+  font-weight: 400;
+  letter-spacing: -0.022em;
+  line-height: 1.02;
+}
+
+.mono {
+  font-family: var(--font-mono);
+  font-feature-settings: "calt" 0;
+}
+
+/* Linear-style card chrome: hairline border + subtle inset highlight
+   gives dark surfaces a sense of being *etched* rather than filled. */
+.surface-panel {
+  background: color-mix(in oklab, var(--color-shadow) 80%, transparent);
+  border: 1px solid var(--edge-hairline);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.02),
+    0 1px 2px rgba(0, 0, 0, 0.3);
+  border-radius: 14px;
+}
+
+.surface-panel-strong {
+  background: color-mix(in oklab, var(--color-shadow) 90%, transparent);
+  border: 1px solid var(--edge-soft);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.03),
+    0 6px 24px rgba(0, 0, 0, 0.35);
+  border-radius: 16px;
+}
+
+/* CTA button — deep coral with a subtle top-highlight and soft glow,
+   echoing a brand pill on warm lamp-lit paper. */
+.cta-primary {
+  background: linear-gradient(
+    180deg,
+    color-mix(in oklab, var(--color-blood) 100%, white 8%) 0%,
+    var(--color-blood) 100%
+  );
+  color: var(--color-paper);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    0 1px 0 rgba(0, 0, 0, 0.3),
+    0 10px 28px -12px color-mix(in oklab, var(--color-blood) 60%, transparent);
+  transition: filter 180ms var(--ease-out-expo),
+    transform 180ms var(--ease-out-expo),
+    box-shadow 180ms var(--ease-out-expo);
+}
+
+.cta-primary:hover {
+  filter: brightness(1.08);
+  transform: translateY(-1px);
+}
+
+.cta-primary:active {
+  transform: translateY(0);
+  filter: brightness(0.96);
+}
+
+.cta-ghost {
+  background: var(--surface-sheen);
+  color: var(--color-paper-dim);
+  border: 1px solid var(--edge-hairline);
+  transition: border-color 180ms var(--ease-out-expo),
+    color 180ms var(--ease-out-expo),
+    background 180ms var(--ease-out-expo);
+}
+
+.cta-ghost:hover {
+  border-color: var(--edge-strong);
+  color: var(--color-paper);
+  background: var(--surface-sheen-strong);
+}
+
+/* Small uppercase label — monogram style, the workhorse of
+   technical/informational labels across Linear-style UIs. */
+.eyebrow {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  text-transform: uppercase;
+  letter-spacing: 0.22em;
+  color: var(--color-moon-dim);
+}
+
+.eyebrow-blood {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  text-transform: uppercase;
+  letter-spacing: 0.22em;
+  color: color-mix(in oklab, var(--color-blood) 80%, transparent);
+}
+
+/* Divider — a near-invisible line Linear uses to segment dense content. */
+.hairline {
+  border-color: var(--edge-hairline);
+}
+
+/* Live indicator dot — pulses so the eye is drawn to it without
+   sprinkling real motion across the layout. */
+@keyframes moonlit-pulse {
+  0%, 100% { opacity: 0.55; }
+  50% { opacity: 1; }
+}
+
+.live-dot {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--color-moon);
+  box-shadow: 0 0 8px color-mix(in oklab, var(--color-moon) 60%, transparent);
+  animation: moonlit-pulse 2.4s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+
+  .cta-primary:hover {
+    transform: none;
+  }
+}

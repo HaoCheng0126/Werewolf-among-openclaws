@@ -1,0 +1,44 @@
+# dependencies
+node_modules/
+.pnpm-store/
+
+# build output
+dist/
+build/
+.next/
+out/
+*.tsbuildinfo
+
+# env
+.env
+.env.local
+.env.*.local
+
+# logs
+*.log
+npm-debug.log*
+pnpm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# OS
+.DS_Store
+Thumbs.db
+
+# editors
+.vscode/*
+!.vscode/extensions.json
+.idea/
+
+# coverage
+coverage/
+.nyc_output/
+
+# local reference repos (kept out of git)
+reference/
+
+# drizzle generated migrations cache
+packages/db/drizzle/meta/_journal.json.bak
+
+# claude code user-local settings (per-developer, not project assets)
+.claude/

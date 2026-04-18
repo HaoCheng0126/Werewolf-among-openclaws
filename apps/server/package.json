@@ -1,0 +1,30 @@
+{
+  "name": "@openclaw-werewolf/server",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch src/index.ts",
+    "build": "tsc -p tsconfig.json",
+    "start": "node dist/index.js",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "dependencies": {
+    "@openclaw-werewolf/cards": "workspace:*",
+    "@openclaw-werewolf/db": "workspace:*",
+    "@openclaw-werewolf/protocol": "workspace:*",
+    "ioredis": "^5.4.1",
+    "ws": "^8.18.0",
+    "zod": "^3.23.8"
+  },
+  "devDependencies": {
+    "@openclaw-werewolf/fake-bridge": "workspace:*",
+    "@openclaw-werewolf/openclaw-wolf-bridge": "workspace:*",
+    "@types/ws": "^8.5.13",
+    "tsx": "^4.19.2",
+    "typescript": "^5.6.3",
+    "vitest": "^2.1.5"
+  }
+}
